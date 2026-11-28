@@ -213,6 +213,18 @@ export default function Friends() {
         <div className="page-header">
           <h1>Friends 🤝</h1>
           <p>Find people, manage friend requests, and send messages.</p>
+          <label className="friends-top-search">
+            <span aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setSelectedFriend(null);
+              }}
+              placeholder="Search friends by name or email..."
+            />
+          </label>
         </div>
 
         {statusMessage && (
@@ -313,13 +325,7 @@ export default function Friends() {
             ) : (
               <section className="find-friends-panel">
                 <div className="find-friends-heading">
-                  <h2>Find Friends</h2>
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Search name or email..."
-                  />
+                  <h2>{searchQuery.trim() ? "Search Results" : "Find Friends"}</h2>
                 </div>
 
                 <div className="people-list">
