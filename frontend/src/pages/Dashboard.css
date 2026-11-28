@@ -877,6 +877,34 @@
   font-size: 0.9rem;
 }
 
+.chat-contact-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.chat-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.call-action {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.sms-action {
+  background: #e0ecff;
+  color: #1d4ed8;
+}
+
 .chat-messages {
   display: flex;
   flex-direction: column;
@@ -1119,6 +1147,15 @@
 
   .chat-panel {
     grid-template-rows: auto minmax(240px, 45vh) auto;
+  }
+
+  .chat-header {
+    flex-wrap: wrap;
+  }
+
+  .chat-contact-actions {
+    width: 100%;
+    margin-left: 50px;
   }
 
   .dashboard-grid {

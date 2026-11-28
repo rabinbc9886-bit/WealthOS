@@ -66,5 +66,21 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    match /notifications/{notificationId} {
+      allow read: if signedIn() &&
+        resource.data.toUid == request.auth.uid;
+
+      allow create: if signedIn() &&
+        request.resource.data.toUid != request.auth.uid &&
+        request.resource.data.title is string &&
+        request.resource.data.description is string;
+
+      allow update: if signedIn() &&
+        resource.data.toUid == request.auth.uid;
+
+      allow delete: if signedIn() &&
+        resource.data.toUid == request.auth.uid;
+    }
   }
 }

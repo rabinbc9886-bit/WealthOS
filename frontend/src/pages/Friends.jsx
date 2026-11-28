@@ -36,6 +36,12 @@ const getProfileImage = (profile) =>
   profile?.avatar ||
   "";
 
+const getPhoneLink = (profile, type) => {
+  const phone = (profile?.phoneNumber || "").replace(/[^\d+]/g, "");
+  if (!phone) return "";
+  return type === "call" ? `tel:${phone}` : `sms:${phone}`;
+};
+
 function ProfileAvatar({ profile, size = "default" }) {
   const name = getProfileName(profile);
   const image = getProfileImage(profile);
@@ -164,12 +170,18 @@ export default function Friends() {
   const filteredUsers = useMemo(() => {
     const queryName = searchQuery.trim().toLowerCase();
     const queryEmail = searchEmail.trim().toLowerCase();
-    if (!queryName || !queryEmail) return [];
+    if (!queryName && !queryEmail) return [];
 
-    return users.filter((user) =>
-      getProfileName(user).trim().toLowerCase() === queryName &&
-      (user.email || "").trim().toLowerCase() === queryEmail,
-    );
+    return users.filter((user) => {
+      const nameMatches =
+        Boolean(queryName) &&
+        getProfileName(user).trim().toLowerCase() === queryName;
+      const emailMatches =
+        Boolean(queryEmail) &&
+        (user.email || "").trim().toLowerCase() === queryEmail;
+
+      return nameMatches || emailMatches;
+    });
   }, [users, searchQuery, searchEmail]);
 
   const sendFriendRequest = async (targetUser) => {
@@ -185,6 +197,15 @@ export default function Friends() {
         toUid: targetUser.uid,
         toName: getProfileName(targetUser),
         status: "pending",
+        createdAt: serverTimestamp(),
+      });
+      await addDoc(collection(db, "notifications"), {
+        toUid: targetUser.uid,
+        title: "New Friend Request",
+        description: `${currentUser.displayName || "A WealthOS user"} sent you a friend request.`,
+        type: "friend_request",
+        priority: "high",
+        read: false,
         createdAt: serverTimestamp(),
       });
       setStatusMessage(`Friend request sent to ${getProfileName(targetUser)}`);
@@ -209,6 +230,15 @@ export default function Friends() {
       );
 
       await batch.commit();
+      await addDoc(collection(db, "notifications"), {
+        toUid: request.fromUid,
+        title: "Friend Request Accepted",
+        description: `${currentUser.displayName || "A WealthOS user"} accepted your friend request.`,
+        type: "friend_accepted",
+        priority: "medium",
+        read: false,
+        createdAt: serverTimestamp(),
+      });
       setStatusMessage("Friend request accepted.");
     } catch (error) {
       setStatusMessage(error.message || "Unable to accept friend request.");
@@ -220,6 +250,15 @@ export default function Friends() {
       await updateDoc(doc(db, "friendRequests", request.id), {
         status: "rejected",
         updatedAt: serverTimestamp(),
+      });
+      await addDoc(collection(db, "notifications"), {
+        toUid: request.fromUid,
+        title: "Friend Request Rejected",
+        description: `${currentUser.displayName || "A WealthOS user"} rejected your friend request.`,
+        type: "friend_rejected",
+        priority: "low",
+        read: false,
+        createdAt: serverTimestamp(),
       });
       setStatusMessage("Friend request rejected.");
     } catch (error) {
@@ -266,7 +305,7 @@ export default function Friends() {
                   setSearchQuery(event.target.value);
                   setSelectedFriend(null);
                 }}
-                placeholder="Full name"
+                placeholder="Exact full name"
               />
             </label>
             <label>
@@ -346,6 +385,16 @@ export default function Friends() {
                   <div>
                     <h2>{getProfileName(selectedFriend)}</h2>
                   </div>
+                  {getPhoneLink(selectedFriend, "call") && (
+                    <div className="chat-contact-actions">
+                      <a href={getPhoneLink(selectedFriend, "call")} className="chat-action call-action">
+                        📞 Call
+                      </a>
+                      <a href={getPhoneLink(selectedFriend, "sms")} className="chat-action sms-action">
+                        💬 SMS
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 <div className="chat-messages">
@@ -376,7 +425,7 @@ export default function Friends() {
             ) : (
               <section className="find-friends-panel">
                 <div className="find-friends-heading">
-                  <h2>{searchQuery.trim() && searchEmail.trim() ? "Search Results" : "Find Friends"}</h2>
+                  <h2>{searchQuery.trim() || searchEmail.trim() ? "Search Results" : "Find Friends"}</h2>
                 </div>
 
                 <div className="people-list">
@@ -384,8 +433,8 @@ export default function Friends() {
                     <p className="friends-empty">Loading users...</p>
                   ) : usersError ? (
                     <p className="friends-empty friends-error">{usersError}</p>
-                  ) : !searchQuery.trim() || !searchEmail.trim() ? (
-                    <p className="friends-empty">Enter the exact name and email to find a user.</p>
+                  ) : !searchQuery.trim() && !searchEmail.trim() ? (
+                    <p className="friends-empty">Enter an exact name or exact email to find a user.</p>
                   ) : filteredUsers.length === 0 ? (
                     <p className="friends-empty">No users found.</p>
                   ) : (
