@@ -168,13 +168,13 @@ export default function Friends() {
     try {
       await addDoc(collection(db, "friendRequests"), {
         fromUid: currentUser.uid,
-        fromName: currentUser.displayName || currentUser.email,
+        fromName: currentUser.displayName || "WealthOS User",
         toUid: targetUser.uid,
-        toName: targetUser.fullName || targetUser.email,
+        toName: getProfileName(targetUser),
         status: "pending",
         createdAt: serverTimestamp(),
       });
-      setStatusMessage(`Friend request sent to ${targetUser.fullName || targetUser.email}`);
+      setStatusMessage(`Friend request sent to ${getProfileName(targetUser)}`);
     } catch (error) {
       setStatusMessage(error.message || "Unable to send friend request.");
     }
@@ -281,7 +281,6 @@ export default function Friends() {
                       <ProfileAvatar profile={friend} />
                       <span>
                         <strong>{getProfileName(friend)}</strong>
-                        <small>{friend.email}</small>
                       </span>
                     </button>
                   ))}
@@ -318,7 +317,6 @@ export default function Friends() {
                   <ProfileAvatar profile={selectedFriend} />
                   <div>
                     <h2>{getProfileName(selectedFriend)}</h2>
-                    <p>{selectedFriend.email}</p>
                   </div>
                 </div>
 
@@ -368,7 +366,6 @@ export default function Friends() {
                           <ProfileAvatar profile={user} size="large" />
                           <span className="person-info">
                             <strong>{name}</strong>
-                            <small>{user.email}</small>
                           </span>
                           {isFriend ? (
                             <button type="button" className="friend-action" onClick={() => setSelectedFriend(user)}>
