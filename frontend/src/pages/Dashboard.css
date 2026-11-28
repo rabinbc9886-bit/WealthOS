@@ -665,6 +665,14 @@
   padding: 8px 0;
 }
 
+.friends-empty.friends-error {
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
 .friend-list,
 .people-list {
   display: grid;

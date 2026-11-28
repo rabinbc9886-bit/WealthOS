@@ -64,17 +64,29 @@ export default function Friends() {
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState("");
 
   useEffect(() => {
     if (!currentUser) return;
 
-    getDocs(collection(db, "users")).then((snapshot) => {
-      setUsers(
-        snapshot.docs
-          .map((item) => ({ uid: item.id, ...item.data() }))
-          .filter((item) => item.uid !== currentUser.uid),
-      );
-    });
+    getDocs(collection(db, "users"))
+      .then((snapshot) => {
+        setUsers(
+          snapshot.docs
+            .map((item) => ({ uid: item.id, ...item.data() }))
+            .filter((item) => item.uid !== currentUser.uid),
+        );
+        setUsersError("");
+      })
+      .catch((error) => {
+        setUsersError(
+          error.code === "permission-denied"
+            ? "User search is unavailable until Firebase permissions are enabled."
+            : "Unable to load users right now.",
+        );
+      })
+      .finally(() => setUsersLoading(false));
 
     const incomingQuery = query(
       collection(db, "friendRequests"),
@@ -352,7 +364,11 @@ export default function Friends() {
                 </div>
 
                 <div className="people-list">
-                  {filteredUsers.length === 0 ? (
+                  {usersLoading ? (
+                    <p className="friends-empty">Loading users...</p>
+                  ) : usersError ? (
+                    <p className="friends-empty friends-error">{usersError}</p>
+                  ) : filteredUsers.length === 0 ? (
                     <p className="friends-empty">No users found.</p>
                   ) : (
                     filteredUsers.map((user) => {
