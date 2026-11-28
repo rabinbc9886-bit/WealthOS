@@ -175,10 +175,10 @@ export default function Friends() {
     return users.filter((user) => {
       const nameMatches =
         Boolean(queryName) &&
-        getProfileName(user).trim().toLowerCase().includes(queryName);
+        getProfileName(user).trim().toLowerCase().startsWith(queryName);
       const emailMatches =
         Boolean(queryEmail) &&
-        (user.email || "").trim().toLowerCase().includes(queryEmail);
+        (user.email || "").trim().toLowerCase().startsWith(queryEmail);
 
       return nameMatches || emailMatches;
     });
@@ -211,6 +211,49 @@ export default function Friends() {
       setStatusMessage(`Friend request sent to ${getProfileName(targetUser)}`);
     } catch (error) {
       setStatusMessage(error.message || "Unable to send friend request.");
+    }
+  };
+
+  const sendRequestsToMatches = async () => {
+    if (!currentUser || filteredUsers.length === 0) return;
+
+    const candidates = filteredUsers.filter(
+      (user) =>
+        !incomingByUid.has(user.uid) &&
+        !outgoingByUid.has(user.uid) &&
+        !friendUids.has(user.uid),
+    );
+
+    if (candidates.length === 0) {
+      setStatusMessage("There are no new users to add.");
+      return;
+    }
+
+    try {
+      await Promise.all(
+        candidates.map(async (targetUser) => {
+          await addDoc(collection(db, "friendRequests"), {
+            fromUid: currentUser.uid,
+            fromName: currentUser.displayName || "WealthOS User",
+            toUid: targetUser.uid,
+            toName: getProfileName(targetUser),
+            status: "pending",
+            createdAt: serverTimestamp(),
+          });
+          await addDoc(collection(db, "notifications"), {
+            toUid: targetUser.uid,
+            title: "New Friend Request",
+            description: `${currentUser.displayName || "A WealthOS user"} sent you a friend request.`,
+            type: "friend_request",
+            priority: "high",
+            read: false,
+            createdAt: serverTimestamp(),
+          });
+        }),
+      );
+      setStatusMessage(`Friend requests sent to ${candidates.length} matching user(s).`);
+    } catch (error) {
+      setStatusMessage(error.message || "Unable to send friend requests.");
     }
   };
 
@@ -426,6 +469,15 @@ export default function Friends() {
               <section className="find-friends-panel">
                 <div className="find-friends-heading">
                   <h2>{searchQuery.trim() || searchEmail.trim() ? "Search Results" : "Find Friends"}</h2>
+                  {filteredUsers.length > 0 && (
+                    <button
+                      type="button"
+                      className="friend-action accept add-all-button"
+                      onClick={sendRequestsToMatches}
+                    >
+                      Add All Matches
+                    </button>
+                  )}
                 </div>
 
                 <div className="people-list">
