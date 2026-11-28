@@ -164,11 +164,9 @@ export default function Friends() {
     const queryText = searchQuery.trim().toLowerCase();
     if (!queryText) return [];
 
-    return users.filter((user) => {
-      const name = getProfileName(user);
-      return name.toLowerCase().includes(queryText) ||
-        (user.email || "").toLowerCase().includes(queryText);
-    });
+    return users.filter((user) =>
+      getProfileName(user).trim().toLowerCase() === queryText,
+    );
   }, [users, searchQuery]);
 
   const sendFriendRequest = async (targetUser) => {
@@ -263,7 +261,7 @@ export default function Friends() {
                 setSearchQuery(event.target.value);
                 setSelectedFriend(null);
               }}
-              placeholder="Search friends by name or email..."
+              placeholder="Search by exact name..."
             />
           </label>
         </div>
