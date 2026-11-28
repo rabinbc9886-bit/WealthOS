@@ -24,6 +24,35 @@ const getFriendshipId = (uidA, uidB) =>
 const getChatId = (uidA, uidB) =>
   [uidA, uidB].sort((a, b) => a.localeCompare(b)).join("__");
 
+const getProfileName = (profile) =>
+  profile?.fullName ||
+  `${profile?.firstName || ""} ${profile?.lastName || ""}`.trim() ||
+  profile?.email ||
+  "Unknown User";
+
+const getProfileImage = (profile) =>
+  profile?.profilePhoto ||
+  profile?.photoURL ||
+  profile?.avatar ||
+  "";
+
+function ProfileAvatar({ profile, size = "default" }) {
+  const name = getProfileName(profile);
+  const image = getProfileImage(profile);
+
+  return image ? (
+    <img
+      className={`friend-avatar friend-avatar-image friend-avatar-${size}`}
+      src={image}
+      alt={name}
+    />
+  ) : (
+    <span className={`friend-avatar friend-avatar-${size}`}>
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
 export default function Friends() {
   const { currentUser } = useAuth();
   const [users, setUsers] = useState([]);
@@ -249,11 +278,9 @@ export default function Friends() {
                       className={selectedFriend?.uid === friend.uid ? "friend-row active" : "friend-row"}
                       onClick={() => setSelectedFriend(friend)}
                     >
-                      <span className="friend-avatar">
-                        {(friend.fullName || friend.email || "U").charAt(0).toUpperCase()}
-                      </span>
+                      <ProfileAvatar profile={friend} />
                       <span>
-                        <strong>{friend.fullName || friend.email}</strong>
+                        <strong>{getProfileName(friend)}</strong>
                         <small>{friend.email}</small>
                       </span>
                     </button>
@@ -288,11 +315,9 @@ export default function Friends() {
             {selectedFriend ? (
               <section className="chat-panel">
                 <div className="chat-header">
-                  <span className="friend-avatar">
-                    {(selectedFriend.fullName || selectedFriend.email || "U").charAt(0).toUpperCase()}
-                  </span>
+                  <ProfileAvatar profile={selectedFriend} />
                   <div>
-                    <h2>{selectedFriend.fullName || selectedFriend.email}</h2>
+                    <h2>{getProfileName(selectedFriend)}</h2>
                     <p>{selectedFriend.email}</p>
                   </div>
                 </div>
@@ -336,11 +361,11 @@ export default function Friends() {
                       const incoming = incomingByUid.has(user.uid);
                       const outgoing = outgoingByUid.has(user.uid);
                       const isFriend = friendUids.has(user.uid);
-                      const name = user.fullName || `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email;
+                      const name = getProfileName(user);
 
                       return (
                         <div className="person-row" key={user.uid}>
-                          <span className="friend-avatar">{name.charAt(0).toUpperCase()}</span>
+                          <ProfileAvatar profile={user} size="large" />
                           <span className="person-info">
                             <strong>{name}</strong>
                             <small>{user.email}</small>

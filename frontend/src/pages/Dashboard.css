@@ -727,6 +727,20 @@
   font-weight: 800;
 }
 
+.friend-avatar-large {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+  font-size: 1.15rem;
+}
+
+.friend-avatar-image {
+  display: block;
+  border: 2px solid #e7eee9;
+  background: #f1f5f3;
+  object-fit: cover;
+}
+
 .request-row {
   display: grid;
   gap: 8px;
