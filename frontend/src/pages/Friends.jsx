@@ -162,10 +162,10 @@ export default function Friends() {
 
   const filteredUsers = useMemo(() => {
     const queryText = searchQuery.trim().toLowerCase();
-    if (!queryText) return users;
+    if (!queryText) return [];
 
     return users.filter((user) => {
-      const name = user.fullName || `${user.firstName || ""} ${user.lastName || ""}`;
+      const name = getProfileName(user);
       return name.toLowerCase().includes(queryText) ||
         (user.email || "").toLowerCase().includes(queryText);
     });
@@ -368,6 +368,8 @@ export default function Friends() {
                     <p className="friends-empty">Loading users...</p>
                   ) : usersError ? (
                     <p className="friends-empty friends-error">{usersError}</p>
+                  ) : !searchQuery.trim() ? (
+                    <p className="friends-empty">Type a name or email to find users.</p>
                   ) : filteredUsers.length === 0 ? (
                     <p className="friends-empty">No users found.</p>
                   ) : (
