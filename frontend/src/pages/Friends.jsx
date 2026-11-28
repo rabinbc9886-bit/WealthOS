@@ -175,10 +175,10 @@ export default function Friends() {
     return users.filter((user) => {
       const nameMatches =
         Boolean(queryName) &&
-        getProfileName(user).trim().toLowerCase() === queryName;
+        getProfileName(user).trim().toLowerCase().includes(queryName);
       const emailMatches =
         Boolean(queryEmail) &&
-        (user.email || "").trim().toLowerCase() === queryEmail;
+        (user.email || "").trim().toLowerCase().includes(queryEmail);
 
       return nameMatches || emailMatches;
     });
@@ -305,7 +305,7 @@ export default function Friends() {
                   setSearchQuery(event.target.value);
                   setSelectedFriend(null);
                 }}
-                placeholder="Exact full name"
+                placeholder="Name, e.g. L or Laxmi"
               />
             </label>
             <label>
@@ -317,7 +317,7 @@ export default function Friends() {
                   setSearchEmail(event.target.value);
                   setSelectedFriend(null);
                 }}
-                placeholder="Exact email"
+                placeholder="Email, e.g. laxmi@"
               />
             </label>
           </div>
@@ -434,7 +434,7 @@ export default function Friends() {
                   ) : usersError ? (
                     <p className="friends-empty friends-error">{usersError}</p>
                   ) : !searchQuery.trim() && !searchEmail.trim() ? (
-                    <p className="friends-empty">Enter an exact name or exact email to find a user.</p>
+                    <p className="friends-empty">Enter a name or email to find users.</p>
                   ) : filteredUsers.length === 0 ? (
                     <p className="friends-empty">No users found.</p>
                   ) : (
