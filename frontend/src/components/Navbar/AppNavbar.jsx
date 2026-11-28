@@ -61,6 +61,9 @@ function AppNavbar() {
                     <li>
                         <NavLink to="/finance">Personal Finance</NavLink>
                     </li>
+                    <li>
+                        <NavLink to="/friends">Friends</NavLink>
+                    </li>
 
                 </ul>
 

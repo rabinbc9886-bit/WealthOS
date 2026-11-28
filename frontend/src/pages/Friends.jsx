@@ -1,0 +1,371 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  addDoc,
+  collection,
+  doc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from "firebase/firestore";
+import AppLayout from "../layouts/AppLayout";
+import { useAuth } from "../context/AuthContext";
+import { db } from "../firebase/firebase";
+import "./Dashboard.css";
+
+const getFriendshipId = (uidA, uidB) =>
+  [uidA, uidB].sort((a, b) => a.localeCompare(b)).join("_");
+
+const getChatId = (uidA, uidB) =>
+  [uidA, uidB].sort((a, b) => a.localeCompare(b)).join("__");
+
+export default function Friends() {
+  const { currentUser } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [incomingRequests, setIncomingRequests] = useState([]);
+  const [outgoingRequests, setOutgoingRequests] = useState([]);
+  const [friends, setFriends] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedFriend, setSelectedFriend] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [messageText, setMessageText] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+
+  useEffect(() => {
+    if (!currentUser) return;
+
+    getDocs(collection(db, "users")).then((snapshot) => {
+      setUsers(
+        snapshot.docs
+          .map((item) => ({ uid: item.id, ...item.data() }))
+          .filter((item) => item.uid !== currentUser.uid),
+      );
+    });
+
+    const incomingQuery = query(
+      collection(db, "friendRequests"),
+      where("toUid", "==", currentUser.uid),
+      where("status", "==", "pending"),
+    );
+    const unsubscribeIncoming = onSnapshot(incomingQuery, (snapshot) => {
+      setIncomingRequests(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+    });
+
+    const outgoingQuery = query(
+      collection(db, "friendRequests"),
+      where("fromUid", "==", currentUser.uid),
+      where("status", "==", "pending"),
+    );
+    const unsubscribeOutgoing = onSnapshot(outgoingQuery, (snapshot) => {
+      setOutgoingRequests(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+    });
+
+    const friendsQuery = query(
+      collection(db, "friendships"),
+      where("members", "array-contains", currentUser.uid),
+    );
+    const unsubscribeFriends = onSnapshot(friendsQuery, (snapshot) => {
+      setFriends(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+    });
+
+    return () => {
+      unsubscribeIncoming();
+      unsubscribeOutgoing();
+      unsubscribeFriends();
+    };
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (!currentUser || !selectedFriend) {
+      return;
+    }
+
+    const chatId = getChatId(currentUser.uid, selectedFriend.uid);
+    const messagesQuery = query(
+      collection(db, "chats", chatId, "messages"),
+      orderBy("createdAt", "asc"),
+    );
+
+    return onSnapshot(messagesQuery, (snapshot) => {
+      setMessages(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+    });
+  }, [currentUser, selectedFriend]);
+
+  const incomingByUid = useMemo(
+    () => new Map(incomingRequests.map((request) => [request.fromUid, request])),
+    [incomingRequests],
+  );
+  const outgoingByUid = useMemo(
+    () => new Map(outgoingRequests.map((request) => [request.toUid, request])),
+    [outgoingRequests],
+  );
+  const friendUids = useMemo(
+    () =>
+      new Set(
+        friends.map((friendship) =>
+          friendship.members.find((uid) => uid !== currentUser?.uid),
+        ),
+      ),
+    [friends, currentUser],
+  );
+
+  const friendProfiles = useMemo(
+    () => users.filter((user) => friendUids.has(user.uid)),
+    [users, friendUids],
+  );
+
+  const filteredUsers = useMemo(() => {
+    const queryText = searchQuery.trim().toLowerCase();
+    if (!queryText) return users;
+
+    return users.filter((user) => {
+      const name = user.fullName || `${user.firstName || ""} ${user.lastName || ""}`;
+      return name.toLowerCase().includes(queryText) ||
+        (user.email || "").toLowerCase().includes(queryText);
+    });
+  }, [users, searchQuery]);
+
+  const sendFriendRequest = async (targetUser) => {
+    if (!currentUser) return;
+    if (incomingByUid.has(targetUser.uid) || outgoingByUid.has(targetUser.uid) || friendUids.has(targetUser.uid)) {
+      return;
+    }
+
+    try {
+      await addDoc(collection(db, "friendRequests"), {
+        fromUid: currentUser.uid,
+        fromName: currentUser.displayName || currentUser.email,
+        toUid: targetUser.uid,
+        toName: targetUser.fullName || targetUser.email,
+        status: "pending",
+        createdAt: serverTimestamp(),
+      });
+      setStatusMessage(`Friend request sent to ${targetUser.fullName || targetUser.email}`);
+    } catch (error) {
+      setStatusMessage(error.message || "Unable to send friend request.");
+    }
+  };
+
+  const acceptRequest = async (request) => {
+    try {
+      const batch = writeBatch(db);
+      batch.update(doc(db, "friendRequests", request.id), {
+        status: "accepted",
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(
+        doc(db, "friendships", getFriendshipId(request.fromUid, request.toUid)),
+        {
+          members: [request.fromUid, request.toUid],
+          createdAt: serverTimestamp(),
+        },
+      );
+
+      await batch.commit();
+      setStatusMessage("Friend request accepted.");
+    } catch (error) {
+      setStatusMessage(error.message || "Unable to accept friend request.");
+    }
+  };
+
+  const rejectRequest = async (request) => {
+    try {
+      await updateDoc(doc(db, "friendRequests", request.id), {
+        status: "rejected",
+        updatedAt: serverTimestamp(),
+      });
+      setStatusMessage("Friend request rejected.");
+    } catch (error) {
+      setStatusMessage(error.message || "Unable to reject friend request.");
+    }
+  };
+
+  const sendMessage = async (event) => {
+    event.preventDefault();
+    if (!currentUser || !selectedFriend || !messageText.trim()) return;
+
+    const chatId = getChatId(currentUser.uid, selectedFriend.uid);
+    try {
+      await setDoc(doc(db, "chats", chatId), {
+        members: [currentUser.uid, selectedFriend.uid],
+        updatedAt: serverTimestamp(),
+      }, { merge: true });
+      await addDoc(collection(db, "chats", chatId, "messages"), {
+        senderUid: currentUser.uid,
+        senderName: currentUser.displayName || currentUser.email,
+        text: messageText.trim(),
+        createdAt: serverTimestamp(),
+      });
+      setMessageText("");
+    } catch (error) {
+      setStatusMessage(error.message || "Unable to send message.");
+    }
+  };
+
+  return (
+    <AppLayout>
+      <div className="dashboard-page friends-page">
+        <div className="page-header">
+          <h1>Friends 🤝</h1>
+          <p>Find people, manage friend requests, and send messages.</p>
+        </div>
+
+        {statusMessage && (
+          <div className="friends-status" role="status">
+            {statusMessage}
+            <button type="button" onClick={() => setStatusMessage("")}>×</button>
+          </div>
+        )}
+
+        <div className="friends-layout">
+          <aside className="friends-sidebar">
+            <section className="friends-section">
+              <h2>Friends</h2>
+              {friendProfiles.length === 0 ? (
+                <p className="friends-empty">No friends added yet.</p>
+              ) : (
+                <div className="friend-list">
+                  {friendProfiles.map((friend) => (
+                    <button
+                      type="button"
+                      key={friend.uid}
+                      className={selectedFriend?.uid === friend.uid ? "friend-row active" : "friend-row"}
+                      onClick={() => setSelectedFriend(friend)}
+                    >
+                      <span className="friend-avatar">
+                        {(friend.fullName || friend.email || "U").charAt(0).toUpperCase()}
+                      </span>
+                      <span>
+                        <strong>{friend.fullName || friend.email}</strong>
+                        <small>{friend.email}</small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="friends-section">
+              <h2>Requests</h2>
+              {incomingRequests.length === 0 ? (
+                <p className="friends-empty">No pending requests.</p>
+              ) : (
+                incomingRequests.map((request) => (
+                  <div className="request-row" key={request.id}>
+                    <span>{request.fromName || "Friend request"}</span>
+                    <div>
+                      <button type="button" className="friend-action accept" onClick={() => acceptRequest(request)}>
+                        Accept
+                      </button>
+                      <button type="button" className="friend-action reject" onClick={() => rejectRequest(request)}>
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </section>
+          </aside>
+
+          <main className="friends-main">
+            {selectedFriend ? (
+              <section className="chat-panel">
+                <div className="chat-header">
+                  <span className="friend-avatar">
+                    {(selectedFriend.fullName || selectedFriend.email || "U").charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <h2>{selectedFriend.fullName || selectedFriend.email}</h2>
+                    <p>{selectedFriend.email}</p>
+                  </div>
+                </div>
+
+                <div className="chat-messages">
+                  {messages.length === 0 ? (
+                    <p className="friends-empty">Start your conversation.</p>
+                  ) : (
+                    messages.map((message) => (
+                      <div
+                        key={message.id}
+                        className={message.senderUid === currentUser.uid ? "chat-bubble mine" : "chat-bubble"}
+                      >
+                        {message.text}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <form className="chat-compose" onSubmit={sendMessage}>
+                  <input
+                    type="text"
+                    value={messageText}
+                    onChange={(event) => setMessageText(event.target.value)}
+                    placeholder="Type a message..."
+                  />
+                  <button type="submit">Send</button>
+                </form>
+              </section>
+            ) : (
+              <section className="find-friends-panel">
+                <div className="find-friends-heading">
+                  <h2>Find Friends</h2>
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search name or email..."
+                  />
+                </div>
+
+                <div className="people-list">
+                  {filteredUsers.length === 0 ? (
+                    <p className="friends-empty">No users found.</p>
+                  ) : (
+                    filteredUsers.map((user) => {
+                      const incoming = incomingByUid.has(user.uid);
+                      const outgoing = outgoingByUid.has(user.uid);
+                      const isFriend = friendUids.has(user.uid);
+                      const name = user.fullName || `${user.firstName || ""} ${user.lastName || ""}`.trim() || user.email;
+
+                      return (
+                        <div className="person-row" key={user.uid}>
+                          <span className="friend-avatar">{name.charAt(0).toUpperCase()}</span>
+                          <span className="person-info">
+                            <strong>{name}</strong>
+                            <small>{user.email}</small>
+                          </span>
+                          {isFriend ? (
+                            <button type="button" className="friend-action" onClick={() => setSelectedFriend(user)}>
+                              Message
+                            </button>
+                          ) : incoming ? (
+                            <button type="button" className="friend-action accept" onClick={() => acceptRequest(incomingByUid.get(user.uid))}>
+                              Accept
+                            </button>
+                          ) : outgoing ? (
+                            <button type="button" className="friend-action" disabled>
+                              Requested
+                            </button>
+                          ) : (
+                            <button type="button" className="friend-action accept" onClick={() => sendFriendRequest(user)}>
+                              Add Friend
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </section>
+            )}
+          </main>
+        </div>
+      </div>
+    </AppLayout>
+  );
+}

@@ -99,11 +99,6 @@ function Home() {
   const [activeCategory, setActiveCategory] = useState(categoryTabs[0]);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const categorizedNews = useMemo(
-    () => news.map((item) => ({ ...item, category: inferCategory(item) })),
-    [news]
-  );
-
   useEffect(() => {
     const loadNews = async () => {
       // सुरुमै offlineNews देखाउने

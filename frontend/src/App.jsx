@@ -18,6 +18,7 @@ import Documents from "./pages/Documents";
 import Tools from "./pages/Tools";
 import Notice from "./pages/Notice";
 import Me from "./pages/Me";
+import Friends from "./pages/Friends";
 
 // ==========================================
 // Main App Component
@@ -100,6 +101,15 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Me />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/friends"
+                    element={
+                        <ProtectedRoute>
+                            <Friends />
                         </ProtectedRoute>
                     }
                 />
