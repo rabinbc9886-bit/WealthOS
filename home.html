@@ -42,6 +42,32 @@
         </div>
     </nav>
 
+    <section id="nepaliNewsSection" class="nepali-news-section" aria-labelledby="nepaliNewsTitle">
+        <div class="news-section-header">
+            <div>
+                <span class="news-kicker">नेपालका समाचार</span>
+                <h2 id="nepaliNewsTitle">ताजा नेपाली समाचार</h2>
+            </div>
+            <label class="news-search" for="newsSearchInput">
+                <span aria-hidden="true">⌕</span>
+                <input id="newsSearchInput" type="search" placeholder="समाचार खोज्नुहोस्">
+            </label>
+        </div>
+
+        <div id="newsTabs" class="news-tabs" aria-label="News categories">
+            <button type="button" class="news-tab active" data-category="ताजा समाचार">ताजा समाचार</button>
+            <button type="button" class="news-tab" data-category="देश">देश</button>
+            <button type="button" class="news-tab" data-category="अर्थ">अर्थ</button>
+            <button type="button" class="news-tab" data-category="स्वास्थ्य">स्वास्थ्य</button>
+            <button type="button" class="news-tab" data-category="प्रविधि">प्रविधि</button>
+            <button type="button" class="news-tab" data-category="विश्व">विश्व</button>
+            <button type="button" class="news-tab" data-category="खेलकुद">खेलकुद</button>
+        </div>
+
+        <div id="newsStatus" class="news-status" role="status">समाचार लोड हुँदैछ...</div>
+        <div id="newsGrid" class="news-grid"></div>
+    </section>
+
     <section id="homeSection" class="hero">
         <div class="hero-content">
             <h1>Your Financial Operating System</h1>

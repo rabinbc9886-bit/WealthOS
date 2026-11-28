@@ -1,0 +1,24 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle for icon -->
+  <circle cx="25" cy="30" r="18" fill="#139856" opacity="0.1"/>
+  
+  <!-- Dollar sign icon -->
+  <g transform="translate(25, 30)">
+    <text x="0" y="10" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#0d6d42">
+      $
+    </text>
+  </g>
+  
+  <!-- WealthOS Text -->
+  <text x="55" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#0d6d42" letter-spacing="-0.5">
+    WealthOS
+  </text>
+  
+  <!-- OS in smaller text -->
+  <text x="55" y="56" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="500" fill="#139856" letter-spacing="1">
+    FINANCIAL SYSTEM
+  </text>
+  
+  <!-- Gold accent line -->
+  <line x1="55" y1="48" x2="190" y2="48" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,279 @@
+/* ==========================================
+   Home Page Styles - WealthOS News Feed
+   ========================================== */
+
+.dashboard {
+  padding: 20px;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  margin-bottom: 24px;
+}
+
+.dashboard h1 {
+  font-size: 28px;
+  color: #1f3a30;
+  margin: 0;
+}
+
+.home-topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 18px;
+  padding: 20px 22px;
+  background: #f7f6f5;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.home-title h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #333;
+}
+
+.search-container {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #7a7a7a;
+}
+
+.search-container input {
+  width: 100%;
+  padding: 12px 16px 12px 40px;
+  border-radius: 999px;
+  border: 1px solid #ddd;
+  background: #fff;
+  font-size: 14px;
+  color: #333;
+}
+
+.home-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 0 12px;
+}
+
+.tab-item {
+  background: transparent;
+  border: none;
+  color: #545454;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 0;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #c22b2b;
+}
+
+.tab-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #c22b2b;
+  border-radius: 4px;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.7fr;
+  gap: 20px;
+}
+
+.home-main {
+  display: grid;
+  gap: 18px;
+}
+
+.home-loading {
+  padding: 22px;
+  background: #fff7f7;
+  border: 1px solid #f3dede;
+  border-radius: 16px;
+  color: #a53939;
+  font-weight: 600;
+}
+
+.news-card {
+  padding: 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.news-card:hover {
+  transform: translateY(-2px);
+  background: #fbfbfb;
+}
+
+.news-card-body h3 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: #1f2a26;
+  line-height: 1.4;
+}
+
+.news-card-body p {
+  margin: 0;
+  color: #535251;
+  line-height: 1.75;
+}
+
+.news-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 18px;
+  gap: 10px;
+  color: #7a7a7a;
+  font-size: 13px;
+}
+
+.news-card--onlinekhabar {
+  border-color: rgba(217, 50, 50, 0.15);
+}
+
+.news-card--setopati {
+  border-color: rgba(30, 79, 139, 0.15);
+}
+
+.news-card--suchana {
+  border-color: rgba(139, 60, 35, 0.15);
+}
+
+.news-card--offline {
+  border-color: rgba(101, 101, 101, 0.15);
+}
+
+.home-sidebar {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+
+.sidebar-card {
+  padding: 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-card h4 {
+  margin: 0 0 16px;
+  color: #c22b2b;
+  font-size: 20px;
+}
+
+.trending-list {
+  display: grid;
+  gap: 12px;
+}
+
+.trend-pill {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 12px 16px;
+  background: #fff;
+  color: #333;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trend-pill:hover {
+  background: #f6f6f6;
+}
+
+.news-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.news-detail-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #5e6a64;
+  font-size: 14px;
+}
+
+.news-detail-body {
+  color: #3b4a42;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.news-detail-actions {
+  margin-top: 10px;
+}
+
+.news-detail-link {
+  display: inline-block;
+  color: #c22b2b;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.news-detail-link:hover {
+  border-color: #c22b2b;
+}
+
+@media (max-width: 1024px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard {
+    padding: 16px;
+  }
+
+  .home-tabs {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 10px;
+  }
+
+  .tab-item {
+    white-space: nowrap;
+  }
+
+  .search-container {
+    max-width: 100%;
+  }
+}

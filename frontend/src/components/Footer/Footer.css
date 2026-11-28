@@ -1,0 +1,43 @@
+/* ==========================================
+   Footer
+========================================== */
+
+.footer{
+
+    margin-top:100px;
+
+    background:#ffffff;
+
+    border-top:1px solid #ececec;
+
+}
+
+.footer-container{
+
+    max-width:1200px;
+
+    margin:0 auto;
+
+    padding:35px 20px;
+
+    text-align:center;
+
+}
+
+.footer p:first-child{
+
+    color:#0f5132;
+
+    font-weight:600;
+
+    margin-bottom:8px;
+
+}
+
+.footer p:last-child{
+
+    color:#64748b;
+
+    font-size:14px;
+
+}

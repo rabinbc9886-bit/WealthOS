@@ -17,8 +17,28 @@ body {
     color: #1e293b;
     overflow-x: hidden;
     width: 100%;
+    display: flex;
+    flex-direction: column;
     /* Soft Warm White Background */
     background-color: #fdfcfb; 
+}
+
+body > .navbar {
+    order: 0;
+}
+
+body > #nepaliNewsSection {
+    order: 1;
+    width: 100%;
+    margin-top: 32px;
+}
+
+body > #homeSection {
+    order: 2;
+}
+
+body > .footer {
+    order: 3;
 }
 
 /* ============================================
@@ -354,6 +374,137 @@ body {
     text-decoration: underline;
 }
 
+/* Nepali news section */
+.nepali-news-section {
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    padding: 0 20px;
+}
+
+.news-section-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 20px;
+}
+
+.news-kicker {
+    display: block;
+    color: #198754;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+}
+
+.news-section-header h2 {
+    color: #0f5132;
+    font-size: 34px;
+}
+
+.news-search {
+    display: flex;
+    align-items: center;
+    width: min(320px, 100%);
+    border: 1px solid #dde6e1;
+    border-radius: 999px;
+    background: #fff;
+    padding: 0 15px;
+}
+
+.news-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 12px 8px;
+    color: #1e293b;
+}
+
+.news-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+    padding-bottom: 6px;
+}
+
+.news-tab {
+    border: 1px solid #dfe7e3;
+    background: #fff;
+    color: #4a5568;
+    border-radius: 999px;
+    padding: 9px 15px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.news-tab.active {
+    background: #198754;
+    border-color: #198754;
+    color: #fff;
+}
+
+.news-status {
+    min-height: 24px;
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.news-card {
+    border: 1px solid #e8ece9;
+    border-top: 3px solid #198754;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 81, 50, 0.06);
+    padding: 20px;
+}
+
+.news-card-source {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #198754;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.news-card-source time {
+    color: #8a9690;
+    font-weight: 500;
+}
+
+.news-card h3 {
+    color: #1f3a30;
+    font-size: 18px;
+    line-height: 1.45;
+    margin-bottom: 10px;
+}
+
+.news-card p {
+    color: #66736d;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.news-read-link {
+    display: inline-block;
+    color: #198754;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 16px;
+    text-decoration: none;
+}
+
 /* ============================================
    RESPONSIVE DESIGN (उत्तरदायी लेआउट)
    ============================================ */
@@ -370,6 +521,10 @@ body {
     .hero-content h1 {
         font-size: 36px;
     }
+
+    .news-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* मोबाइल स्क्रिन (६४० पिक्सेल वा सोभन्दा सानो) को लागि */
@@ -378,6 +533,23 @@ body {
         flex-direction: column;
         gap: 15px;
         padding: 10px;
+    }
+
+    .news-section-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .news-section-header h2 {
+        font-size: 28px;
+    }
+
+    .news-search {
+        width: 100%;
+    }
+
+    .news-grid {
+        grid-template-columns: 1fr;
     }
 
     .logo {

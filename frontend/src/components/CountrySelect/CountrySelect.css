@@ -1,0 +1,23 @@
+/* ==========================================
+   Country Select
+========================================== */
+
+.country-select {
+
+    width: 100%;
+
+}
+
+.country-select select {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 8px;
+
+    font-size: 16px;
+
+}

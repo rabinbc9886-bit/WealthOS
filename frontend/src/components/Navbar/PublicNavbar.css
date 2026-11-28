@@ -1,0 +1,99 @@
+/* ==========================================
+   Public Navbar
+   Landing / Login / Signup
+========================================== */
+
+.public-navbar{
+
+    width:100%;
+    background:#ffffff;
+    border-bottom:1px solid #ececec;
+
+}
+
+.public-navbar-container{
+
+    max-width:1200px;
+    margin:0 auto;
+
+    padding:18px 20px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+}
+
+/* Logo */
+
+.logo{
+
+    display:flex;
+    align-items:center;
+
+}
+
+.logo-image{
+
+    height:65px;
+    width:auto;
+    display:block;
+
+}
+
+/* Right Side */
+
+.navbar-buttons{
+
+    display:flex;
+    align-items:center;
+    gap:16px;
+
+}
+
+/* Login */
+
+.login-btn{
+
+    padding:10px 22px;
+
+    border:2px solid #198754;
+    border-radius:8px;
+
+    color:#198754;
+
+    font-weight:600;
+
+    transition:.25s;
+
+}
+
+.login-btn:hover{
+
+    background:#198754;
+    color:#ffffff;
+
+}
+
+/* Signup */
+
+.signup-btn{
+
+    padding:10px 22px;
+
+    background:#198754;
+    color:#ffffff;
+
+    border-radius:8px;
+
+    font-weight:600;
+
+    transition:.25s;
+
+}
+
+.signup-btn:hover{
+
+    background:#146c43;
+
+}
