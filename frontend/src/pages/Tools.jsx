@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import AppLayout from "../layouts/AppLayout";
+import dateConverter from "nepali-datetime/dateConverter";
 import "./Dashboard.css";
 
 export default function Tools() {
   const [activeCalculator, setActiveCalculator] = useState("emi");
+  const [adDate, setAdDate] = useState("");
+  const [bsDate, setBsDate] = useState({ year: "", month: "", day: "" });
   const [emiValues, setEmiValues] = useState({
     principal: "",
     annualRate: "",
@@ -63,6 +66,55 @@ export default function Tools() {
       maximumFractionDigits: 2,
     })}`;
 
+  const nepaliMonths = [
+    "Baisakh",
+    "Jestha",
+    "Ashadh",
+    "Shrawan",
+    "Bhadra",
+    "Ashwin",
+    "Kartik",
+    "Mangsir",
+    "Poush",
+    "Magh",
+    "Falgun",
+    "Chaitra",
+  ];
+
+  const adToBsResult = useMemo(() => {
+    if (!adDate) return null;
+
+    const [year, month, day] = adDate.split("-").map(Number);
+    try {
+      const [bsYear, bsMonth, bsDay] = dateConverter.englishToNepali(year, month - 1, day);
+      return {
+        year: bsYear,
+        month: bsMonth,
+        day: bsDay,
+        formatted: `${bsYear}-${String(bsMonth + 1).padStart(2, "0")}-${String(bsDay).padStart(2, "0")}`,
+      };
+    } catch {
+      return null;
+    }
+  }, [adDate]);
+
+  const bsToAdResult = useMemo(() => {
+    const year = Number(bsDate.year);
+    const month = Number(bsDate.month);
+    const day = Number(bsDate.day);
+
+    if (!year || !month || !day) return null;
+
+    try {
+      const [adYear, adMonth, adDay] = dateConverter.nepaliToEnglish(year, month - 1, day);
+      return {
+        formatted: `${adYear}-${String(adMonth + 1).padStart(2, "0")}-${String(adDay).padStart(2, "0")}`,
+      };
+    } catch {
+      return null;
+    }
+  }, [bsDate]);
+
   return (
     <AppLayout>
       <div className="dashboard-page">
@@ -87,6 +139,14 @@ export default function Tools() {
           >
             <span>💰</span>
             Interest Calculator
+          </button>
+          <button
+            type="button"
+            className={activeCalculator === "date" ? "active" : ""}
+            onClick={() => setActiveCalculator("date")}
+          >
+            <span>📅</span>
+            Date Converter
           </button>
         </div>
 
@@ -154,7 +214,7 @@ export default function Tools() {
               </div>
             </div>
           </section>
-        ) : (
+        ) : activeCalculator === "interest" ? (
           <section className="calculator-panel">
             <div className="calculator-heading">
               <h2>Interest Amount Calculator</h2>
@@ -224,6 +284,90 @@ export default function Tools() {
                 <div className="result-row">
                   <span>Total Amount</span>
                   <strong>{formatCurrency(interestResult.totalAmount)}</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : (
+          <section className="calculator-panel">
+            <div className="calculator-heading">
+              <h2>Date Converter</h2>
+              <p>AD ↔ BS date conversion for Nepali calendar dates.</p>
+            </div>
+
+            <div className="date-converter-grid">
+              <div className="date-converter-box">
+                <h3>AD to BS</h3>
+                <label>
+                  AD Date
+                  <input
+                    type="date"
+                    value={adDate}
+                    onChange={(event) => setAdDate(event.target.value)}
+                  />
+                </label>
+
+                <div className="date-result">
+                  <span>Nepali Date (BS)</span>
+                  <strong>{adToBsResult ? adToBsResult.formatted : "—"}</strong>
+                  {adToBsResult && (
+                    <small>
+                      {adToBsResult.year} {nepaliMonths[adToBsResult.month]} {adToBsResult.day}
+                    </small>
+                  )}
+                </div>
+              </div>
+
+              <div className="date-converter-box">
+                <h3>BS to AD</h3>
+                <div className="bs-date-inputs">
+                  <label>
+                    BS Year
+                    <input
+                      type="number"
+                      min="2000"
+                      max="2100"
+                      value={bsDate.year}
+                      onChange={(event) =>
+                        setBsDate((current) => ({ ...current, year: event.target.value }))
+                      }
+                      placeholder="2083"
+                    />
+                  </label>
+                  <label>
+                    BS Month
+                    <select
+                      value={bsDate.month}
+                      onChange={(event) =>
+                        setBsDate((current) => ({ ...current, month: event.target.value }))
+                      }
+                    >
+                      <option value="">Select month</option>
+                      {nepaliMonths.map((month, index) => (
+                        <option key={month} value={index + 1}>
+                          {month}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    BS Day
+                    <input
+                      type="number"
+                      min="1"
+                      max="32"
+                      value={bsDate.day}
+                      onChange={(event) =>
+                        setBsDate((current) => ({ ...current, day: event.target.value }))
+                      }
+                      placeholder="15"
+                    />
+                  </label>
+                </div>
+
+                <div className="date-result">
+                  <span>English Date (AD)</span>
+                  <strong>{bsToAdResult ? bsToAdResult.formatted : "—"}</strong>
                 </div>
               </div>
             </div>
