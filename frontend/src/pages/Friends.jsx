@@ -60,6 +60,7 @@ export default function Friends() {
   const [outgoingRequests, setOutgoingRequests] = useState([]);
   const [friends, setFriends] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchEmail, setSearchEmail] = useState("");
   const [selectedFriend, setSelectedFriend] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState("");
@@ -161,13 +162,15 @@ export default function Friends() {
   );
 
   const filteredUsers = useMemo(() => {
-    const queryText = searchQuery.trim().toLowerCase();
-    if (!queryText) return [];
+    const queryName = searchQuery.trim().toLowerCase();
+    const queryEmail = searchEmail.trim().toLowerCase();
+    if (!queryName || !queryEmail) return [];
 
     return users.filter((user) =>
-      getProfileName(user).trim().toLowerCase() === queryText,
+      getProfileName(user).trim().toLowerCase() === queryName &&
+      (user.email || "").trim().toLowerCase() === queryEmail,
     );
-  }, [users, searchQuery]);
+  }, [users, searchQuery, searchEmail]);
 
   const sendFriendRequest = async (targetUser) => {
     if (!currentUser) return;
@@ -252,18 +255,33 @@ export default function Friends() {
         <div className="page-header">
           <h1>Friends 🤝</h1>
           <p>Find people, manage friend requests, and send messages.</p>
-          <label className="friends-top-search">
+          <div className="friends-top-search">
             <span aria-hidden="true">🔍</span>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                setSelectedFriend(null);
-              }}
-              placeholder="Search by exact name..."
-            />
-          </label>
+            <label>
+              <span className="friends-search-label">Name</span>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setSelectedFriend(null);
+                }}
+                placeholder="Full name"
+              />
+            </label>
+            <label>
+              <span className="friends-search-label">Email</span>
+              <input
+                type="email"
+                value={searchEmail}
+                onChange={(event) => {
+                  setSearchEmail(event.target.value);
+                  setSelectedFriend(null);
+                }}
+                placeholder="Exact email"
+              />
+            </label>
+          </div>
         </div>
 
         {statusMessage && (
@@ -358,7 +376,7 @@ export default function Friends() {
             ) : (
               <section className="find-friends-panel">
                 <div className="find-friends-heading">
-                  <h2>{searchQuery.trim() ? "Search Results" : "Find Friends"}</h2>
+                  <h2>{searchQuery.trim() && searchEmail.trim() ? "Search Results" : "Find Friends"}</h2>
                 </div>
 
                 <div className="people-list">
@@ -366,8 +384,8 @@ export default function Friends() {
                     <p className="friends-empty">Loading users...</p>
                   ) : usersError ? (
                     <p className="friends-empty friends-error">{usersError}</p>
-                  ) : !searchQuery.trim() ? (
-                    <p className="friends-empty">Type a name or email to find users.</p>
+                  ) : !searchQuery.trim() || !searchEmail.trim() ? (
+                    <p className="friends-empty">Enter the exact name and email to find a user.</p>
                   ) : filteredUsers.length === 0 ? (
                     <p className="friends-empty">No users found.</p>
                   ) : (
